@@ -15,10 +15,15 @@ int main() {
   alma.saturate(0.2);
   alma.writeToFile("saturate.png");
 
-  std::cout << "Using Image::scale to create `scale.png`..." << std::endl;
+  std::cout << "Using Image::scale to create `scale2x.png`..." << std::endl;
   alma.readFromFile("../data/alma.png");
   alma.scale(2);
   alma.writeToFile("scale2x.png");
+
+  std::cout << "Using Image::scale to create `scale.png`..." << std::endl;
+  alma.readFromFile("../data/alma.png");
+  alma.scale(1000,500);
+  alma.writeToFile("scaled.png");
 
   return 0;
 }

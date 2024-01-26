@@ -8,6 +8,6 @@
 int main() {
     // If you get PNG Decoder error, it is because there is no PNG named "in.png".
     // Copy a sample image (or your own) from the tests folder into your build directory.
-    sketchify("in.png", "out.png");
+    sketchify("in_01.png", "out.png");
     return 0;
 }

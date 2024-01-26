@@ -52,7 +52,7 @@ set(CMAKE_CXX_COMPILER "/usr/bin/clang++")
 set(CMAKE_LINKER "/usr/bin/clang++")
 
 # Specify the mold linker for faster linking if found.
-find_program(MOLD_FOUND mold)
+#find_program(MOLD_FOUND mold)
 if(MOLD_FOUND)
   set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -fuse-ld=mold")
 endif(MOLD_FOUND)

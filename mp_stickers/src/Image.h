@@ -28,7 +28,7 @@ class Image : public cs225::PNG {
      * Lighten an Image by increasing the luminance of every pixel by 0.1.
      * This function ensures that the luminance remains in the range [0, 1].
     **/
-    void lighten();
+    void lighten(){lighten(0.1);}
 
     /**
      * Lighten an Image by increasing the luminance of every pixel by `amount`.
@@ -42,7 +42,7 @@ class Image : public cs225::PNG {
      * Darken an Image by decreasing the luminance of every pixel by 0.1.
      * This function ensures that the luminance remains in the range [0, 1].
     **/
-    void darken();
+    void darken(){lighten(-0.1);}
 
     /**
      * Darkens an Image by decreasing the luminance of every pixel by `amount`.
@@ -50,14 +50,14 @@ class Image : public cs225::PNG {
      *
      * @param amount The desired decrease in luminance.
     **/
-    void darken(double amount);
+    void darken(double amount){lighten(-1 * amount);}
 
 
     /**
      * Saturates an Image by increasing the saturation of every pixel by 0.1.
      * This function ensures that the saturation remains in the range [0, 1].
     **/
-    void saturate();
+    void saturate(){saturate(0.1);}
 
     /**
      * Saturates an Image by increasing the saturation of every pixel by `amount`.
@@ -71,7 +71,7 @@ class Image : public cs225::PNG {
      * Desaturates an Image by decreasing the saturation of every pixel by 0.1.
      * This function ensures that the saturation remains in the range [0, 1].
     **/
-    void desaturate();
+    void desaturate(){saturate(-0.1);}
 
     /**
      * Desaturates an Image by decreasing the saturation of every pixel by `amount`.
@@ -79,12 +79,12 @@ class Image : public cs225::PNG {
      *
      * @param amount The desired decrease in saturation.
     **/
-    void desaturate(double amount);
+    void desaturate(double amount){saturate(-1 * amount);}
 
     /**
      * Turns the image grayscale.
     **/
-    void grayscale();
+    void grayscale(){saturate(-10);}
 
 
     /**
