@@ -16,8 +16,9 @@ using namespace cs225;
  * 
  * @param png The starting image of a FloodFilledImage
  */
-FloodFilledImage::FloodFilledImage(const PNG & png) {
-  /** @todo [Part 2] */
+FloodFilledImage::FloodFilledImage(const PNG & png):image_(png),
+                                                    paths_(std::vector<Traversals::ImageTraversal*>{}),
+                                                    colors_(std::vector<ColorPicker*>{}){
 }
 
 /**
@@ -28,7 +29,8 @@ FloodFilledImage::FloodFilledImage(const PNG & png) {
  * @param colorPicker ColorPicker used for this FloodFill operation.
  */
 void FloodFilledImage::addFloodFill(Traversals::ImageTraversal & traversal, ColorPicker & colorPicker) {
-  /** @todo [Part 2] */
+  paths_.push_back(&traversal);
+  colors_.push_back(&colorPicker);
 }
 
 /**
@@ -52,7 +54,24 @@ void FloodFilledImage::addFloodFill(Traversals::ImageTraversal & traversal, Colo
  * @param frameInterval how often to save frames of the animation
  */ 
 Animation FloodFilledImage::animate(unsigned frameInterval) const {
-  /** @todo [Part 2] */
   Animation animation;
+  PNG temp = image_;
+  animation.addFrame(temp);
+
+  int frame = 0;
+  for(size_t i = 0; i < paths_.size(); i++){
+    for(auto it = paths_[i]->begin(); it != paths_[i]->end(); ++it){
+      temp.getPixel((*it).x,(*it).y) = colors_[i]->getColor((*it).x,(*it).y);
+      
+      frame = (frame + 1) % frameInterval;
+      if(frame == 0){
+        animation.addFrame(temp);
+      }
+    }
+  }
+
+  if(frame != 0){
+    animation.addFrame(temp);
+  }
   return animation;
 }

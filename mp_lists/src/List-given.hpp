@@ -107,6 +107,7 @@ List<T> List<T>::split(int splitPoint) {
             ret.tail_ = ret.tail_->next;
     }
     ret.length_ = oldLength - splitPoint;
+    
     return ret;
 }
 

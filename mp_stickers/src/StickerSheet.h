@@ -16,8 +16,11 @@
 class StickerSheet
 {
 private:
-  // Add private variables and helper functions as needed, here.
-  // You MUST use a vector to store the sticker layers
+  Image base_image_;
+  std::vector<Image*> stickers_;
+  std::vector<int> x_pos_;
+  std::vector<int> y_pos_;
+
 public:
   /**
    * Add any constructors/destructors you may need based on your

@@ -75,10 +75,24 @@ void BinaryTree<T>::printLeftToRight(const Node* subRoot) const
  * Flips the tree over a vertical axis, modifying the tree itself
  *  (not creating a flipped copy).
  */
-    template <typename T>
+template <typename T>
 void BinaryTree<T>::mirror()
 {
-    //your code here
+    mirror(root);
+}
+
+template <typename T>
+void BinaryTree<T>::mirror(Node* subRoot){
+    if(!subRoot){
+        return;
+    }
+    
+    mirror(subRoot->left);
+    mirror(subRoot->right);
+
+    auto temp = subRoot->right;
+    subRoot->right = subRoot->left;
+    subRoot->left = temp;
 }
 
 
@@ -89,10 +103,19 @@ void BinaryTree<T>::mirror()
  *  criterion for a binary tree to be a binary search tree.
  */
 template <typename T>
-bool BinaryTree<T>::isOrderedIterative() const
-{
-    // your code here
-    return false;
+bool BinaryTree<T>::isOrderedIterative() const{
+    InorderTraversal<int> iot(root);
+    T prev = (*iot.begin())->elem;
+
+    for (TreeTraversal<int>::Iterator it = ++iot.begin(); it != iot.end(); ++it){
+        if((*it)->elem < prev){
+            return false;
+        }
+
+        prev = (*it)->elem;
+    }
+
+    return true;
 }
 
 /**
@@ -103,8 +126,24 @@ bool BinaryTree<T>::isOrderedIterative() const
  */
 template <typename T>
 bool BinaryTree<T>::isOrderedRecursive() const
-{
-    // your code here
-    return false;
+{   
+    Node* previous = nullptr;
+    bool to_return = true;
+    isOrderedRecursive(root, previous, to_return);
+    return to_return;
+}
+
+template <typename T>
+void BinaryTree<T>::isOrderedRecursive(Node* cur, Node* & previous, bool & to_return) const{
+    if(!cur){
+        return;
+    }
+    
+    isOrderedRecursive(cur->left, previous, to_return);
+    if(previous && previous->elem > cur->elem){
+        to_return = false;
+    }
+    previous = cur;
+    isOrderedRecursive(cur->right, previous, to_return);
 }
 

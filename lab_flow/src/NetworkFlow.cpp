@@ -15,8 +15,17 @@ int min(int a, int b) {
 
 NetworkFlow::NetworkFlow(Graph & startingGraph, Vertex source, Vertex sink) :
   g_(startingGraph), residual_(Graph(true,true)), flow_(Graph(true,true)), source_(source), sink_(sink) {
-
-  // YOUR CODE HERE
+  
+  std::vector<Edge> v = g_.getEdges();
+  for(Edge e : v){
+    residual_.insertEdge(e.source,e.dest);
+    residual_.insertEdge(e.dest,e.source);
+    residual_.setEdgeWeight(e.dest,e.source, 0);
+    residual_.setEdgeWeight(e.source,e.dest, g_.getEdgeWeight(e.source,e.dest));
+    
+    flow_.insertEdge(e.source,e.dest);
+    flow_.setEdgeWeight(e.source,e.dest, 0);
+  }
 }
 
   /**
@@ -78,8 +87,17 @@ bool NetworkFlow::findAugmentingPath(Vertex source, Vertex sink, std::vector<Ver
    */
 
 int NetworkFlow::pathCapacity(const std::vector<Vertex> & path) const {
-  // YOUR CODE HERE
-  return 0;
+  if(path.size() <= 0){
+    return 0;
+  }
+
+  int capacity = residual_.getEdgeWeight(path[0],path[1]);
+  for(size_t i = 1; i < path.size() - 1; i++){
+    if(int n = residual_.getEdgeWeight(path[i],path[i+1]) < capacity){
+      capacity = n;
+    }
+  }
+  return capacity;
 }
 
   /**
@@ -91,7 +109,25 @@ int NetworkFlow::pathCapacity(const std::vector<Vertex> & path) const {
    */
 
 const Graph & NetworkFlow::calculateFlow() {
-  // YOUR CODE HERE
+  std::vector<Vertex> curpath;
+  maxFlow_ = 0;
+  
+  while(findAugmentingPath(source_,sink_,curpath)){
+    int capacity = pathCapacity(curpath);
+    maxFlow_ += capacity;
+
+    for(size_t i = 0; i < curpath.size() - 1; i++){
+      if(flow_.edgeExists(curpath[i],curpath[i+1])){
+        flow_.setEdgeWeight(curpath[i],curpath[i+1], flow_.getEdgeWeight(curpath[i],curpath[i+1]) + capacity);
+      } else {
+        flow_.setEdgeWeight(curpath[i+1],curpath[i], flow_.getEdgeWeight(curpath[i+1],curpath[i]) - capacity);
+      }
+
+      residual_.setEdgeWeight(curpath[i],curpath[i+1],residual_.getEdgeWeight(curpath[i],curpath[i+1]) - capacity);
+      residual_.setEdgeWeight(curpath[i+1],curpath[i],residual_.getEdgeWeight(curpath[i+1],curpath[i]) + capacity);
+    }
+  }
+
   return flow_;
 }
 

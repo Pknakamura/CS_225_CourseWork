@@ -6,6 +6,7 @@
 
 #include "cs225/PNG.h"
 #include <list>
+#include <vector>
 #include <iostream>
 
 #include "colorPicker/ColorPicker.h"
@@ -29,7 +30,7 @@ public:
 
 private:
 	/** @todo [Part 2] */
-	/** add private members here*/
-
-
+	const PNG & image_;
+  std::vector<Traversals::ImageTraversal*> paths_;
+  std::vector<ColorPicker*> colors_;
 };

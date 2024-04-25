@@ -72,33 +72,50 @@ void DHHashTable<K, V>::copy(const DHHashTable<K, V>& other)
 template <class K, class V>
 void DHHashTable<K, V>::insert(K const& key, V const& value)
 {
+    size_t idx = hashes::hash(key, size);
+    size_t delta = hashes::secondary_hash(key, size);
+    while(table[idx] != nullptr){
+        idx = (idx + delta) % size;
+    }
+    table[idx] = new std::pair(key, value);
+    should_probe[idx] = true;
 
-    /**
-     * @todo Implement this function.
-     *
-     * @note Remember to resize the table when necessary (load factor >=
-     *  0.7). **Do this check *after* increasing elems!!** Also, don't
-     *  forget to mark the cell for probing with should_probe!
-     */
+    elems++;
 
-    (void) key;   // prevent warnings... When you implement this function, remove this line.
-    (void) value; // prevent warnings... When you implement this function, remove this line.
+    if(shouldResize()){
+        resizeTable();
+    }
 }
 
 template <class K, class V>
 void DHHashTable<K, V>::remove(K const& key)
 {
-    /**
-     * @todo Implement this function
-     */
+    int idx = findIndex(key);
+    if (idx != -1){
+        delete table[idx];
+        table[idx] = nullptr;
+        elems--;
+    }   
 }
 
 template <class K, class V>
 int DHHashTable<K, V>::findIndex(const K& key) const
 {
-    /**
-     * @todo Implement this function
-     */
+    size_t start;
+    size_t idx;
+    
+    start = idx = hashes::hash(key, size);
+    size_t delta = hashes::secondary_hash(key, size);
+
+    do{
+        if(table[idx] && table[idx]->first == key){
+            return idx;
+        }
+        idx = (idx + delta) % size;
+    }
+    while(should_probe[idx] && idx != start);
+    
+
     return -1;
 }
 

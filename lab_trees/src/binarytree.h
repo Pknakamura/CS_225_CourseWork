@@ -170,8 +170,7 @@ class BinaryTree
          */
         void printLeftToRight(const Node* subRoot) const;
 
-
-
+        void mirror(Node* subRoot);
 
         /**
          * Private helper function for the sorted public insert function.
@@ -199,6 +198,8 @@ class BinaryTree
          * @param subRoot The current node in the recursion
          */
         void clear(Node* subRoot);
+
+        void isOrderedRecursive(Node* cur, Node* & previous, bool & to_return) const;
 
         /**
          * Private helper function for the public inOrder function.

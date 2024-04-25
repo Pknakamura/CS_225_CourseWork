@@ -4,6 +4,7 @@
 #include "StickerSheet.h"
 #include "cs225/PNG.h"
 #include "cs225/HSLAPixel.h"
+#include <iostream>
 
 using namespace cs225;
 
@@ -31,7 +32,7 @@ TEST_CASE("A basic StickerSheet works", "[weight=5][part=2][valgrind][timeout=30
   Image expected;
   expected.readFromFile("../data/expected.png");
 
-  REQUIRE( sheet.render() == expected );
+  REQUIRE(sheet.render() == expected );
 }
 
 TEST_CASE("A StickerSheet with no stickers works", "[weight=5][part=2][timeout=30000]") {

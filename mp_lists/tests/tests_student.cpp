@@ -17,7 +17,9 @@ using namespace cs225;
 // Test cases in this file are not graded.
 
 TEST_CASE("My Test Case", "") {
-    bool student_wrote_test_case = false;
-
-    REQUIRE( student_wrote_test_case );
+    List<int> list1;
+    for (int i = 1; i <= 9; i += 1)
+        list1.insertBack(i);
+    
+    REQUIRE((*(--(list1.end()))) == 9);
 }

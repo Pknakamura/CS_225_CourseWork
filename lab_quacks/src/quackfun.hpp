@@ -27,13 +27,16 @@ namespace QuackFun {
  *          stack in the same state (unchanged).
  */
 template <typename T>
-T sum(stack<T>& s)
-{
+T sum(stack<T>& s){
+    if(s.empty()){
+        return 0;
+    }  
+    T cur = s.top();
+    s.pop();
+    T other = sum(s); 
+    s.push(cur);
 
-    // Your code here
-    return T(); // stub return value (0 for primitive types). Change this!
-                // Note: T() is the default value for objects, and 0 for
-                // primitive types
+    return cur + other;
 }
 
 /**
@@ -53,11 +56,33 @@ T sum(stack<T>& s)
  * @param input The queue representation of a string to check for balanced brackets in
  * @return      Whether the input string had balanced brackets
  */
-bool isBalanced(queue<char> input)
-{
+bool isBalanced(queue<char> input){
+    stack<char> bracks{};
 
-    // @TODO: Make less optimistic
-    return true;
+    while(!input.empty()){
+        if(input.front() == '{'|| input.front() == '['|| input.front() == '('){
+            bracks.push(input.front());
+        } else if (input.front() == '}'){
+            if(bracks.empty() || bracks.top() != '{'){
+                return false;
+            }
+            bracks.pop();
+        } else if (input.front() == ']'){
+            if(bracks.empty() || bracks.top() != '['){
+                return false;
+            }
+            bracks.pop();  
+        } else if (input.front() == ')'){
+            if(bracks.empty() || bracks.top() != '('){
+                return false;
+            }
+            bracks.pop();
+        }
+
+        input.pop();
+    }
+
+    return bracks.empty();
 }
 
 /**
@@ -76,11 +101,31 @@ bool isBalanced(queue<char> input)
  * @param q A queue of items to be scrambled
  */
 template <typename T>
-void scramble(queue<T>& q)
-{
+void scramble(queue<T>& q){
     stack<T> s;
-    // optional: queue<T> q2;
+    queue<T> q2;
 
-    // Your code here
+    bool flip = false;
+    for(int block = 1; !q.empty(); block++){
+        for(int cur = 0; cur < block && !q.empty(); cur++){
+            if(flip){
+                s.push(q.front());
+                q.pop();
+            } else {
+                q2.push(q.front());
+                q.pop();
+            }
+        }
+        if(flip){
+            for(int cur = 0; !s.empty(); cur++){
+            q2.push(s.top());
+            s.pop();
+            }
+        }
+        flip = !flip;  
+    }
+
+    q = q2;
 }
 }
+

@@ -32,7 +32,7 @@ struct Point {
    * @return True for smaller, false for otherwise
    */
   bool operator<(const Point &other) const {
-    return (x < other.x || y < other.y);
+    return (x < other.x ||  y < other.y);
   }
 
   /**

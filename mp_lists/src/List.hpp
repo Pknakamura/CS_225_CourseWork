@@ -8,6 +8,7 @@ List<T>::List() {
   // @TODO: graded in mp_lists part 1
     head_ = NULL;
     tail_ = NULL;
+    length_ = 0;
 }
 
 /**
@@ -17,7 +18,7 @@ List<T>::List() {
 template <typename T>
 typename List<T>::ListIterator List<T>::begin() const {
   // @TODO: graded in mp_lists part 1
-  return List<T>::ListIterator(NULL);
+  return List<T>::ListIterator(head_, tail_);
 }
 
 /**
@@ -26,7 +27,7 @@ typename List<T>::ListIterator List<T>::begin() const {
 template <typename T>
 typename List<T>::ListIterator List<T>::end() const {
   // @TODO: graded in mp_lists part 1
-  return List<T>::ListIterator(NULL);
+  return List<T>::ListIterator(tail_->next, tail_);
 }
 
 
@@ -37,6 +38,12 @@ typename List<T>::ListIterator List<T>::end() const {
 template <typename T>
 void List<T>::_destroy() {
   /// @todo Graded in mp_lists part 1
+  ListNode* cur = head_;
+  while(cur != nullptr){
+    ListNode* to_delete = cur;
+    cur = cur->next;
+    delete to_delete;
+  }
 }
 
 /**
@@ -58,10 +65,9 @@ void List<T>::insertFront(T const & ndata) {
   if (tail_ == NULL) {
     tail_ = newNode;
   }
+  head_ = newNode;
   
-
   length_++;
-
 }
 
 /**
@@ -73,6 +79,19 @@ void List<T>::insertFront(T const & ndata) {
 template <typename T>
 void List<T>::insertBack(const T & ndata) {
   /// @todo Graded in mp_lists part 1
+  ListNode * newNode = new ListNode(ndata);
+  newNode -> next = NULL;
+  newNode -> prev = tail_;
+  
+  if (tail_ != NULL) {
+    tail_ -> next = newNode;
+  }
+  if (head_ == NULL) {
+    head_ = newNode;
+  }
+  tail_ = newNode;
+  
+  length_++;
 }
 
 /**
@@ -96,16 +115,17 @@ typename List<T>::ListNode * List<T>::split(ListNode * start, int splitPoint) {
   /// @todo Graded in mp_lists part 1
   ListNode * curr = start;
 
-  for (int i = 0; i < splitPoint || curr != NULL; i++) {
+  for (int i = 0; i < splitPoint && curr != NULL; i++) {
     curr = curr->next;
   }
 
-  if (curr != NULL) {
+  if (curr != NULL && curr->prev != NULL) {
       curr->prev->next = NULL;
       curr->prev = NULL;
   }
 
-  return NULL;
+
+  return curr;
 }
 
 /**
@@ -120,6 +140,28 @@ typename List<T>::ListNode * List<T>::split(ListNode * start, int splitPoint) {
 template <typename T>
 void List<T>::waterfall() {
   /// @todo Graded in part 1
+  if(head_ == NULL){
+    return;
+  }
+
+  ListNode* cur = head_;
+  while(cur != tail_ && cur->next != tail_){
+    cur = cur->next;
+    ListNode* next = cur->next;
+    
+    if(cur->next != NULL){
+      cur->next->prev = cur->prev;
+    }
+    if(cur->prev != NULL){
+      cur->prev->next = cur->next;
+    }
+
+    cur->prev = tail_;
+    cur->next = NULL;
+    tail_->next = cur;
+    tail_ = cur;
+    cur = next;
+  }
 }
 
 
@@ -145,6 +187,37 @@ void List<T>::reverse() {
 template <typename T>
 void List<T>::reverse(ListNode *& startPoint, ListNode *& endPoint) {
   /// @todo Graded in mp_lists part 2
+  ListNode * front = startPoint;
+  ListNode * back = endPoint;
+  ListNode * temp;
+
+  if(front == head_){
+    head_ = back;
+  } else {
+    front->prev->next = back;
+  }
+  if(back == tail_){
+    tail_ = front;
+  } else {
+    back->next->prev = front;
+  }
+
+  temp = back->next;
+  back->next = front->prev;
+  front->prev = temp;
+
+  while(back != front){
+    temp = back->next;
+    back->next = back->prev;
+    back->prev = temp;
+
+    back = back->next;
+  }
+  temp = back->next;
+  back->next = back->prev;
+  back->prev = temp;
+
+  front = temp;
 }
 
 /**
@@ -155,7 +228,17 @@ void List<T>::reverse(ListNode *& startPoint, ListNode *& endPoint) {
  */
 template <typename T>
 void List<T>::reverseNth(int n) {
-  /// @todo Graded in mp_lists part 2
+  ListNode * start_Point = head_;
+  ListNode * end_point = head_;
+  while(end_point!= NULL){
+    for(int i=0; i < n-1 && end_point->next != NULL; i++){
+      end_point = end_point->next;
+    }
+
+    reverse(start_Point, end_point);
+    start_Point = start_Point->next;
+    end_point = start_Point;
+  }
 }
 
 
@@ -195,9 +278,38 @@ void List<T>::mergeWith(List<T> & otherList) {
  * @return The starting node of the resulting, sorted sequence.
  */
 template <typename T>
-typename List<T>::ListNode * List<T>::merge(ListNode * first, ListNode* second) {
+typename List<T>::ListNode * List<T>::merge(ListNode* first, ListNode* second) {
   /// @todo Graded in mp_lists part 2
-  return NULL;
+  if(first->data < second->data){
+    head_ = first;
+    first = first->next;
+  } else {
+    head_ = second;
+    second = second->next;
+  }
+  
+  ListNode* cur = head_;
+  while(first != NULL and second != NULL){
+    if(first->data < second->data){
+      cur->next = first;
+      first->prev = cur;
+      first = first->next;
+    } else {
+      cur->next = second;
+      second->prev = cur;
+      second = second->next;
+    }
+    cur = cur->next;
+  }
+  if(first != NULL){
+    cur->next = first;
+    first->prev = cur;
+  } else {
+    cur->next = second;
+    second->prev = cur;
+  }
+
+  return head_;
 }
 
 /**
@@ -214,5 +326,9 @@ typename List<T>::ListNode * List<T>::merge(ListNode * first, ListNode* second) 
 template <typename T>
 typename List<T>::ListNode* List<T>::mergesort(ListNode * start, int chainLength) {
   /// @todo Graded in mp_lists part 2
-  return NULL;
+  if(chainLength <= 1){
+    return start;
+  } 
+  ListNode * back = split(start, chainLength / 2);
+  return merge(mergesort(start, chainLength / 2),mergesort(back,chainLength - (chainLength / 2)));
 }

@@ -58,6 +58,7 @@ void small_btree_small_order()
         = {{1, 5}, {4, 7}, {5, 43}, {-43, 3}, {99, 2}, {23, 7}, {3, 2}, {9, 4}};
     BTree<int, int> b(3);
     do_inserts(data, b);
+    b.print();
     verify_finds(data, b);
     b.find(-999);
     b.is_valid(3);

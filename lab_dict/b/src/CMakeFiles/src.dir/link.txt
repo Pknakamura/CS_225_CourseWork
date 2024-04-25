@@ -1,0 +1,2 @@
+/usr/bin/ar qc libsrc.a CMakeFiles/src.dir/anagram_dict.cpp.o CMakeFiles/src.dir/cartalk_puzzle.cpp.o CMakeFiles/src.dir/common_words.cpp.o CMakeFiles/src.dir/fac.cpp.o CMakeFiles/src.dir/fib.cpp.o CMakeFiles/src.dir/pronounce_dict.cpp.o
+/usr/bin/ranlib libsrc.a

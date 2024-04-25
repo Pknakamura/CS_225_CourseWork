@@ -6,17 +6,24 @@
 #include <iterator>
 #include <deque>
 #include <vector>
+#include <set>
 #include "cs225/HSLAPixel.h"
 #include "cs225/PNG.h"
 #include "Point.h"
 
 using namespace cs225;
-
 /**
  * @brief Namespace containing everything required for an image traversal.
  * 
  */
 namespace Traversals {
+  struct PointCmp
+  {
+      bool operator()(const Point& lhs, const Point& rhs) const
+      {
+          return (lhs.x < rhs.x ||  (lhs.x == rhs.x && lhs.y < rhs.y));
+      }
+  };
   /**
   * The expected type for an add function for a traversal
   * The first parameter is the deque storing a list of points to be processed
@@ -70,6 +77,7 @@ namespace Traversals {
     class Iterator : std::iterator<std::forward_iterator_tag, Point> {
     public:
       Iterator();
+      Iterator(const ImageTraversal* traversal);
 
       Iterator & operator++();
       Point operator*();
@@ -83,8 +91,9 @@ namespace Traversals {
     private:
       /** @todo [Part 1] */
       /** add private members here if neccesary*/
+      const ImageTraversal* traversal_;
       std::deque<Point> work_list_;
-
+      std::set<Point,PointCmp> visited_;
     };
 
     /**
@@ -102,8 +111,11 @@ namespace Traversals {
     */
     Iterator end();
 
-  private:
-    /** @todo [Part 1] */
-    /** add private members here if neccesary*/
+  protected:
+    const PNG& png_;
+    const Point& start_;
+    double tolerance_;
+    TraversalFunctions fns_;
   };
 }
+

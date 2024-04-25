@@ -24,6 +24,11 @@ int main()
     std::vector<int> sol = m.solveMaze();
     std::cout << "solveMaze complete" << std::endl;
 
+    for(int i : sol){
+        std::cout << i << ", ";
+    }
+    std::cout << std::endl;
+
     cs225::PNG* solved = m.drawMazeWithSolution();
     solved->writeToFile("solved-actual.png");
     delete solved;

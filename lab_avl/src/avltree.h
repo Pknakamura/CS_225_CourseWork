@@ -90,7 +90,7 @@ class AVLTree
      * @param key The element to search for
      * @return The value stored for that key
      */
-    V find(const K& key) const;
+    V find(const K& key);
 
     /**
      * Prints the function calls to a stream.
@@ -152,7 +152,7 @@ class AVLTree
      * @param key The key to search for
      * @return The value stored for that key
      */
-    V find(Node* node, const K& key) const;
+    struct AVLTree<K, V>::Node* & find(Node*& node, const K& key);
 
     /**
      * Rotate the tree right (there is an imbalance on the left side).

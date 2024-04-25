@@ -25,8 +25,11 @@ class InorderTraversal : public TreeTraversal<T> {
     InorderTraversal(typename BinaryTree<T>::Node* root)
 	    : root(root)
     {
-      stack.push(root);	
-      // your code here
+      typename BinaryTree<T>::Node* cur = root;
+      while(cur){
+        stack.push(cur);
+        cur = cur->left;
+      }
     }
 
     /**
@@ -60,7 +63,14 @@ class InorderTraversal : public TreeTraversal<T> {
      *        should be added to the traversal
      */	
     void add(typename BinaryTree<T>::Node *& treeNode) {
-      // your code here
+      if(treeNode->right){
+        typename BinaryTree<T>::Node* cur = treeNode->right;
+        
+        while(cur){
+          stack.push(cur);
+          cur = cur->left;
+        }
+      }
       return;	
     }
 

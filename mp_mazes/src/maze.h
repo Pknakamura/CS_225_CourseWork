@@ -7,6 +7,9 @@
 #pragma once
 
 #include <vector>
+#include <stack>
+#include <iostream>
+#include "dsets.h"
 #include "cs225/PNG.h"
 #include "cs225/HSLAPixel.h"
 
@@ -154,5 +157,24 @@ class SquareMaze
      * @return a PNG of the solved SquareMaze
      */
     cs225::PNG* drawMazeWithSolution();
+  
+  private:
+    struct squares{
+      public:
+        bool down = true;
+        bool right = true;
+    };
+    
+    int width_;
+    int height_;
+    std::vector<std::vector<squares>> maze_;
 
+    bool solved(std::vector<int> check){
+      for(int i : check){
+        if(i == -1){
+          return true;
+        }
+      }
+      return false;
+    }
 };

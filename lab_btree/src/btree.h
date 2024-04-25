@@ -277,6 +277,10 @@ class BTree
      */
     V find(const K& key) const;
 
+    void print(){
+        std::cout << *root << std::endl;
+    }
+
   private:
     /**
      * Private recursive version of the insert function.
@@ -339,11 +343,13 @@ class BTree
  * the index of val in elements.
  */
 template <class T, class C>
-size_t insertion_idx(const std::vector<T>& elements, const C& val)
-{
-    /* TODO Your code goes here! */
-
-    return 5;
+size_t insertion_idx(const std::vector<T>& elements, const C& val){
+    for(size_t i=0; i < elements.size(); i++){
+        if(val < elements[i] || val == elements[i]){
+            return i;
+        }
+    }
+    return elements.size();
 }
 
 #include "btree_given.hpp"

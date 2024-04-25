@@ -48,35 +48,42 @@ SCHashTable<K, V>::SCHashTable(SCHashTable<K, V> const& other)
 
 template <class K, class V>
 void SCHashTable<K, V>::insert(K const& key, V const& value)
-{
+{   
+    int idx = hashes::hash(key, size);
+    table[idx].push_front(std::pair(key, value));
+    elems++;
 
-    /**
-     * @todo Implement this function.
-     *
-     */
+    if(shouldResize()){
+        resizeTable();
+    }
 }
 
 template <class K, class V>
 void SCHashTable<K, V>::remove(K const& key)
 {
-    typename std::list<std::pair<K, V>>::iterator it;
-    /**
-     * @todo Implement this function.
-     *
-     * Please read the note in the lab spec about list iterators and the
-     * erase() function on std::list!
-     */
-    (void) key; // prevent warnings... When you implement this function, remove this line.
+    int idx = hashes::hash(key, size);
+    typename std::list<std::pair<K, V>>::iterator it(table[idx].begin());
+    while(it != table[idx].end()){
+        if(it->first == key){
+            table[idx].erase(it);
+            elems--;
+            break;
+        }
+        it++;
+    }
+
 }
 
 template <class K, class V>
 V SCHashTable<K, V>::find(K const& key) const
-{
-
-    /**
-     * @todo: Implement this function.
-     */
-
+{   
+    int idx = hashes::hash(key, size);
+    for(auto p : table[idx]){
+        if(p.first == key){
+            return p.second;
+        }
+    }
+    
     return V();
 }
 
@@ -124,14 +131,20 @@ void SCHashTable<K, V>::clear()
 
 template <class K, class V>
 void SCHashTable<K, V>::resizeTable()
-{
+{   
+    int newsize = findPrime(2*size);
+    std::list<std::pair<K, V>> *newtable = new std::list<std::pair<K, V>>[newsize];
+    
+
     typename std::list<std::pair<K, V>>::iterator it;
-    /**
-     * @todo Implement this function.
-     *
-     * Please read the note in the spec about list iterators!
-     * The size of the table should be the closest prime to size * 2.
-     *
-     * @hint Use findPrime()!
-     */
+    for(size_t i = 0; i < size; i++){
+        for (it = table[i].begin(); it != table[i].end(); it++) {
+            int idx = hashes::hash(it->first, newsize);
+            newtable[idx].push_front(std::pair(it->first, it->second));
+        } 
+    }
+    
+    delete[] table;
+    table = newtable;
+    size = newsize;
 }

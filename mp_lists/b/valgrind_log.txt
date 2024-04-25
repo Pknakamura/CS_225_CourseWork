@@ -1,0 +1,15 @@
+==66095== Memcheck, a memory error detector
+==66095== Copyright (C) 2002-2017, and GNU GPL'd, by Julian Seward et al.
+==66095== Using Valgrind-3.18.1 and LibVEX; rerun with -h for copyright info
+==66095== Command: ./test List::reverse
+==66095== Parent PID: 36071
+==66095== 
+==66095== 
+==66095== HEAP SUMMARY:
+==66095==     in use at exit: 0 bytes in 0 blocks
+==66095==   total heap usage: 546,929 allocs, 546,929 frees, 197,880,421 bytes allocated
+==66095== 
+==66095== All heap blocks were freed -- no leaks are possible
+==66095== 
+==66095== For lists of detected and suppressed errors, rerun with: -s
+==66095== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)

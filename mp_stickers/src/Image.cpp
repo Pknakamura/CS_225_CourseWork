@@ -40,7 +40,7 @@ void Image::rotateColor(double degrees){
         for(unsigned int x = 0; x < this->width(); x++){
             cs225::HSLAPixel& cur = this->getPixel(x,y);
 
-            cur.h = (cur.h + degrees) - (360.0 * ((int)(cur.h + degrees) / 360));
+            cur.h = (cur.h + degrees) - (360.0 * std::floor((cur.h + degrees) / 360));
         }
     }
 }
@@ -60,14 +60,14 @@ void Image::illinify(){
 }
 
 void Image::scale(unsigned w, unsigned h){
-    Image to_return = Image(w,h);
-
     float x_scale = ((float)w) / ((float)this->width());
     float y_scale = ((float)h) / ((float)this->height());
     float scale = (x_scale > y_scale) ? y_scale : x_scale;
 
     unsigned int max_height (this->height() * scale);
     unsigned int max_width  (this->width() * scale);
+
+    Image to_return = Image(max_width,max_height);
 
     for(unsigned int y = 0; y < max_height; y++){
         for(unsigned int x = 0; x < max_width; x++){

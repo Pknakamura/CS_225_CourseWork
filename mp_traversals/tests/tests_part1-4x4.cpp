@@ -32,7 +32,6 @@ TEST_CASE("DFS iterator starts at the start point", "[weight=2][part=1]") {
   Traversals::ImageTraversal dfs(png, startPoint, 0.2, {
     Traversals::dfs_add, Traversals::dfs_pop, Traversals::dfs_peek
   });
-
   REQUIRE( *(dfs.begin()) == startPoint );
 }
 
@@ -46,7 +45,8 @@ TEST_CASE("DFS visits the correct pixel first", "[weight=2][part=1]") {
 
   Traversals::ImageTraversal::Iterator it = dfs.begin();
   ++it;
-  REQUIRE( *it == Point(1, 2) );
+  
+  REQUIRE(*it == Point(1, 2));
 }
 
 

@@ -119,11 +119,11 @@ TEST_CASE("select simple","[weight=1][part=1]") {
 //   compareBinaryFiles(fname, "../data/kdtree_"+to_string(size)+"-expected.kd" );
 // }
 
-TEST_CASE("KDTree constructor, 1D (Dim=1)", "[weight=1][part=1]") {
+TEST_CASE("KDTree constructor 1D (Dim=1)", "[weight=1][part=1]") {
   _test_linear_constructor<1>(10);
 }
 
-TEST_CASE("KDTree constructor, 3D (Dim = 3)", "[weight=1][part=1]") {
+TEST_CASE("KDTree constructor 3D (Dim = 3)", "[weight=1][part=1]") {
   _test_linear_constructor<3>(31);
   }
 
@@ -375,7 +375,7 @@ TEST_CASE("KDTree::findNearestNeighbor (3D), testing tie-breaking", "[weight=1][
   tree.printTree(s, colored_out::enable_t::DISABLE);
   INFO(s.str());
 
-  action.trigger = true;
+  //action.trigger = true;
 
   REQUIRE( tree.findNearestNeighbor(target) == expected );
   REQUIRE( tree.findNearestNeighbor(target2) == expected2 );

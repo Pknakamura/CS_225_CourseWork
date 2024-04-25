@@ -15,12 +15,14 @@
 
 using namespace std;
 
+
 template <typename T>
 inline string to_string(const T& value);
 template <typename T>
 inline string colorize(const T& actual, const T& expected);
 string make_red(const string& output);
 string make_green(const string& output);
+queue<char> stringToQueue(std::string s);
 
 int main()
 {
@@ -81,6 +83,35 @@ int main()
     cout << endl;
     cout << "Expected:        0 2 1 3 4 5 9 8 7 6 10 11 12 13 14 16 15 " << endl << endl;
 
+    std::cout <<  std::endl << "Balanced" << std::endl;
+    std::vector<std::string> strings = {
+        "",                              // Empty string
+        "()", "[]", "{}",                // Single types of brackets
+        "{cs[()225]}", "[{()}([])]",     // Mixed types
+        "225{[()()]}cs", "[[{{(())}}]]", // Nested brackets
+        "{}[]()c{s{2}2}5[()]({[]})",     // Long string
+    };
+
+    for (std::string & s : strings) {
+        std::cout << s << std::endl;
+        std::cout << QuackFun::isBalanced(stringToQueue(s)) << std::endl;
+    }
+
+    std::cout <<  std::endl << "Imbalanced" << std::endl;
+    std::vector<std::string> strings2 = {
+        "{[(])}", "5[2(2{s)c]}", "[(])",              // Mixed types
+        "{[(", "[{",                                  // No closing bracket
+        "]}", "cs225())",                             // No opening bracket
+        "{[225(cs])}", "{[}]", "[(]{)}",              // Nested brackets
+        "{{[[(())]]}}]", "{[()]}]", "([)]{}{[()]()}", // Long string
+        ")(", "][", "}{"                              // Brackets in reverse order
+    };
+
+    for (std::string & s : strings2) {
+        std::cout << s << std::endl;
+        std::cout << QuackFun::isBalanced(stringToQueue(s)) << std::endl;
+    }
+
 }
 
 template <typename T>
@@ -118,3 +149,15 @@ string make_green(const string& output)
     else
         return output;
 }
+
+queue<char> stringToQueue(std::string s)
+{
+    queue<char> q;
+
+    for (char c : s)
+        q.push(c);
+
+    return q;
+}
+
+

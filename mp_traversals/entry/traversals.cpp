@@ -14,17 +14,30 @@
 using namespace cs225;
 
 int main() {
+  PNG png; png.readFromFile("../data/pacman.png");
 
-  // @todo [Part 3]
-  // - The code below assumes you have an Animation called `animation`
-  // - The code provided below produces the `myFloodFill.png` file you must
-  //   submit Part 3 of this assignment -- uncomment it when you're ready.
+  FloodFilledImage image(png);
   
-  /*
+  Traversals::ImageTraversal left_eye(png, Point(47, 82), 0.2, {
+    Traversals::dfs_add, Traversals::dfs_pop, Traversals::dfs_peek
+  });
+  RainbowColorPicker rainbow(0.5);
+
+  image.addFloodFill(left_eye, rainbow);
+
+  Traversals::ImageTraversal right_eye(png, Point(108, 92), 0.2, {
+    Traversals::bfs_add, Traversals::bfs_pop, Traversals::bfs_peek
+  });
+  PNG fill; fill.readFromFile("../data/i.png");
+  MyColorPicker mine(fill,15);
+
+  image.addFloodFill(right_eye, mine);
+
+  Animation animation = image.animate(6);
+  
   PNG lastFrame = animation.getFrame( animation.frameCount() - 1 );
   lastFrame.writeToFile("myFloodFill.png");
   animation.write("myFloodFill.gif");
-  */
 
 
   return 0;

@@ -6,6 +6,9 @@
 #include <vector>
 #include <array>
 #include <iostream>
+#include <set>
+#include <queue>
+#include <algorithm>
 
 class PuzzleState {
 public:
@@ -87,8 +90,23 @@ public:
     */
     int manhattanDistance(const PuzzleState desiredState = PuzzleState()) const;
 
-
 private:
+    std::array<uint8_t, 16> puzzle_{1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,0};
+};
+
+class Puzzle_solver : public PuzzleState{
+    public:
+        friend std::vector<PuzzleState> solveBFS(const PuzzleState &startState, const PuzzleState &desiredState, size_t *iterations);
+        friend std::vector<PuzzleState> solveAstar(const PuzzleState& startState, const PuzzleState &desiredState, size_t *iterations);
+    private:
+        Puzzle_solver():PuzzleState(){};
+        Puzzle_solver(PuzzleState state): PuzzleState(state.asArray()){};
+        Puzzle_solver(PuzzleState state, const Puzzle_solver* parent): PuzzleState(state.asArray()), parent_(parent){};
+        Puzzle_solver(PuzzleState state, const Puzzle_solver* parent, int dist, int score): PuzzleState(state.asArray()), parent_(parent), dist_(dist), score_(score){};
+
+        mutable const Puzzle_solver* parent_ = nullptr;
+        mutable int dist_ = -1;
+        mutable int score_ = -1;
 };
 
 /**

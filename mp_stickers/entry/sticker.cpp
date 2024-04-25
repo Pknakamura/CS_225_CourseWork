@@ -1,12 +1,20 @@
 #include "Image.h"
 #include "StickerSheet.h"
 
+#include <iostream>
+
 int main() {
-  //
-  // Reminder:
-  //   Before exiting main, save your creation to disk as myImage.png
-  //
+  Image alma; alma.readFromFile("../data/alma.png");
+  Image i;    i.readFromFile("../data/i.png");
 
+  StickerSheet sheet(alma);
 
-  return 0;
+  sheet.addSticker(i, -42, -225);
+
+  Image render = sheet.render();
+
+  std::cout << render.width() << std::endl;
+  std::cout << render.height() << std::endl;
+
+  render.writeToFile("idk.png");
 }

@@ -1,6 +1,7 @@
 #include <cmath>
 #include <iterator>
 #include <iostream>
+#include <vector>
 
 #include "cs225/HSLAPixel.h"
 #include "cs225/PNG.h"
@@ -35,7 +36,7 @@ namespace Traversals {
   * @param point the point to be added
   */
   void bfs_add(std::deque<Point> & work_list, const Point & point) {
-    /** @todo [Part 1] */
+    work_list.push_front(point);
   }
 
   /**
@@ -44,7 +45,7 @@ namespace Traversals {
   * @param point the point to be added
   */
   void dfs_add(std::deque<Point> & work_list, const Point & point) {
-    /** @todo [Part 1] */
+    work_list.push_front(point);
   }
 
   /**
@@ -52,7 +53,7 @@ namespace Traversals {
   * @param work_list the deque storing a list of points to be processed
   */
   void bfs_pop(std::deque<Point> & work_list) {
-    /** @todo [Part 1] */
+    work_list.pop_back();
   }
 
   /**
@@ -60,7 +61,7 @@ namespace Traversals {
   * @param work_list the deque storing a list of points to be processed
   */
   void dfs_pop(std::deque<Point> & work_list) {
-    /** @todo [Part 1] */
+    work_list.pop_front();
   }
 
   /**
@@ -69,8 +70,7 @@ namespace Traversals {
    * @return the current Point 
    */
   Point bfs_peek(std::deque<Point> & work_list) {
-    /** @todo [Part 1] */
-    return Point(0, 0);
+    return work_list.back();
   }
 
   /**
@@ -79,8 +79,7 @@ namespace Traversals {
    * @return the current Point 
    */
   Point dfs_peek(std::deque<Point> & work_list) {
-    /** @todo [Part 1] */
-    return Point(0, 0);
+    return work_list.front();
   }
 
   /**
@@ -92,33 +91,42 @@ namespace Traversals {
   * it will not be included in this traversal
   * @param fns the set of functions describing a traversal's operation
   */
-  ImageTraversal::ImageTraversal(const PNG & png, const Point & start, double tolerance, TraversalFunctions fns) {  
-    /** @todo [Part 1] */
+  ImageTraversal::ImageTraversal(const PNG & png, const Point & start, double tolerance, TraversalFunctions fns):
+    png_(png),
+    start_(start),
+    tolerance_(tolerance),
+    fns_(fns){
   }
 
   /**
   * Returns an iterator for the traversal starting at the first point.
   */
-  ImageTraversal::Iterator ImageTraversal::begin() {
-    /** @todo [Part 1] */
-    return ImageTraversal::Iterator();
+  ImageTraversal::Iterator ImageTraversal::begin(){
+    return ImageTraversal::Iterator(this);
   }
 
   /**
   * Returns an iterator for the traversal one past the end of the traversal.
   */
-  ImageTraversal::Iterator ImageTraversal::end() {
-    /** @todo [Part 1] */
+  ImageTraversal::Iterator ImageTraversal::end(){
     return ImageTraversal::Iterator();
   }
 
   /**
   * Default iterator constructor.
   */
-  ImageTraversal::Iterator::Iterator() {
-    /** @todo [Part 1] */
+  ImageTraversal::Iterator::Iterator(): 
+    traversal_(nullptr),
+    work_list_(std::deque<Point>()),
+    visited_(std::set<Point,PointCmp>()) {
   }
 
+  ImageTraversal::Iterator::Iterator(const ImageTraversal* traversal): 
+    traversal_(traversal),
+    work_list_(std::deque<Point>()),
+    visited_(std::set<Point,PointCmp>()){
+      work_list_.push_front(traversal_->start_);
+  }
 
   /**
   * Iterator increment operator.
@@ -126,7 +134,38 @@ namespace Traversals {
   * Advances the traversal of the image.
   */
   ImageTraversal::Iterator & ImageTraversal::Iterator::operator++() {
-    /** @todo [Part 1] */
+    if(!empty()){
+      Point cur = traversal_->fns_.peek(work_list_);
+      traversal_->fns_.pop(work_list_);
+      visited_.insert(cur);
+      
+
+      std::vector<Point> points{};
+      if(cur.x < traversal_->png_.width() - 1){
+        points.push_back(Point(cur.x+1,cur.y));
+      }
+      if(cur.y < traversal_->png_.height() - 1){
+        points.push_back(Point(cur.x,cur.y+1));
+      }
+      if(cur.x > 0){
+        points.push_back(Point(cur.x-1,cur.y));
+      }
+      if(cur.y > 0){
+        points.push_back(Point(cur.x,cur.y-1));
+      }
+      
+      for(Point p : points){
+        if(visited_.count(p) == 0 &&
+           calculateDelta(traversal_->png_.getPixel(traversal_->start_.x,traversal_->start_.y),traversal_->png_.getPixel(p.x,p.y)) < traversal_->tolerance_){
+        
+          traversal_->fns_.add(work_list_, p);
+        }
+      }
+      
+      while(!empty() && visited_.count(traversal_->fns_.peek(work_list_)) != 0){
+        traversal_->fns_.pop(work_list_);
+      }
+    }
     return *this;
   }
 
@@ -136,8 +175,7 @@ namespace Traversals {
   * Accesses the current Point in the ImageTraversal.
   */
   Point ImageTraversal::Iterator::operator*() {
-    /** @todo [Part 1] */
-    return Point(0, 0);
+    return traversal_->fns_.peek(work_list_);
   }
 
   /**
@@ -146,8 +184,7 @@ namespace Traversals {
   * Determines if two iterators are not equal.
   */
   bool ImageTraversal::Iterator::operator!=(const ImageTraversal::Iterator &other) {
-    /** @todo [Part 1] */
-    return false;
+    return work_list_ != other.work_list_;
   }
 
   /**

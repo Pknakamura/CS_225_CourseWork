@@ -71,36 +71,53 @@ LPHashTable<K, V>::LPHashTable(LPHashTable<K, V> const& other)
 template <class K, class V>
 void LPHashTable<K, V>::insert(K const& key, V const& value)
 {
+    size_t idx = hashes::hash(key, size);
+    while(table[idx] != nullptr){
+        idx++;
+        if (idx >= size){
+            idx = 0;
+        }
+    }
+    table[idx] = new std::pair(key, value);
+    should_probe[idx] = true;
 
-    /**
-     * @todo Implement this function.
-     *
-     * @note Remember to resize the table when necessary (load factor >= 0.7).
-     * **Do this check *after* increasing elems (but before inserting)!!**
-     * Also, don't forget to mark the cell for probing with should_probe!
-     */
+    elems++;
 
-    (void) key;   // prevent warnings... When you implement this function, remove this line.
-    (void) value; // prevent warnings... When you implement this function, remove this line.
+    if(shouldResize()){
+        resizeTable();
+    }
 }
 
 template <class K, class V>
 void LPHashTable<K, V>::remove(K const& key)
 {
-    /**
-     * @todo: implement this function
-     */
+    int idx = findIndex(key);
+    if (idx != -1){
+        delete table[idx];
+        table[idx] = nullptr;
+        elems--;
+    }   
 }
 
 template <class K, class V>
 int LPHashTable<K, V>::findIndex(const K& key) const
 {
+    size_t start;
+    size_t idx;
     
-    /**
-     * @todo Implement this function
-     *
-     * Be careful in determining when the key is not in the table!
-     */
+    start = idx = hashes::hash(key, size);
+
+    do{
+        if(table[idx] && table[idx]->first == key){
+            return idx;
+        }
+        idx++;
+        if (idx >= size){
+            idx = 0;
+        }
+    }
+    while(should_probe[idx] && idx != start);
+    
 
     return -1;
 }
@@ -151,12 +168,35 @@ void LPHashTable<K, V>::clear()
 template <class K, class V>
 void LPHashTable<K, V>::resizeTable()
 {
+    size_t newsize = findPrime(2*size);
+    bool *new_should_probe = new bool[newsize];
+    std::pair<K, V> **newtable = new std::pair<K, V>*[newsize];
 
-    /**
-     * @todo Implement this function
-     *
-     * The size of the table should be the closest prime to size * 2.
-     *
-     * @hint Use findPrime()!
-     */
+    for (size_t i = 0; i < newsize; i++) {
+        newtable[i] = NULL;
+        new_should_probe[i] = false;
+    }
+    
+    for(size_t i = 0; i < size; i++){
+        if(table[i]){
+            size_t idx = hashes::hash(table[i]->first, newsize);
+            while(newtable[idx] != nullptr){
+                idx++;
+                if (idx >= newsize){
+                    idx = 0;
+                }
+            }
+            newtable[idx] = new std::pair(table[i]->first, table[i]->second);
+            new_should_probe[idx] = true;
+            delete table[i];
+        }
+    }
+
+    size = newsize;
+    
+    delete[] should_probe;
+    should_probe = new_should_probe;
+    
+    delete[] table;
+    table = newtable;
 }

@@ -47,13 +47,19 @@ void CommonWords::init_file_word_maps(const vector<string>& filenames)
         // get the corresponding vector of words that represents the current
         // file
         vector<string> words = file_to_vector(filenames[i]);
-        /* Your code goes here! */
+        for(string w : words){
+            file_word_maps[i][w] += 1;
+        }
     }
 }
 
 void CommonWords::init_common()
-{
-    /* Your code goes here! */
+{   
+    for(auto & d : file_word_maps){
+        for(std::pair<const std::string, unsigned int> & key_val : d){
+            common[key_val.first] += 1;
+        }  
+    }
 }
 
 /**
@@ -64,7 +70,22 @@ void CommonWords::init_common()
 vector<string> CommonWords::get_common_words(unsigned int n) const
 {
     vector<string> out;
-    /* Your code goes here! */
+
+    for(auto & key_val : common){
+        if(key_val.second == file_word_maps.size()){
+            bool push = true;
+            for(auto & d : file_word_maps){
+                if(d.find(key_val.first)->second < n){
+                    push = false;
+                }
+            }
+
+            if(push){
+                out.push_back(key_val.first);
+            }
+        }
+    }
+    
     return out;
 }
 

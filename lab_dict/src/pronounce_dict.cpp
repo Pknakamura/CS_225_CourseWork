@@ -73,7 +73,14 @@ PronounceDict::PronounceDict(const map<string, vector<string>>& pronun_dict)
  * Note: The word keys in the dictionary are stored in uppercase.
  */
 bool PronounceDict::homophones(const string& word1, const string& word2) const
-{
-    /* Your code goes here! */
-    return true;
+{   
+    string word1_copy = word1;
+    string word2_copy = word2;
+    
+    std::transform(word1_copy.begin(), word1_copy.end(), word1_copy.begin(), ::toupper);
+    std::transform(word2_copy.begin(), word2_copy.end(), word2_copy.begin(), ::toupper);
+    if(dict.count(word1_copy) == 0 || dict.count(word2_copy) == 0){
+        return false;
+    }
+    return dict.find(word1_copy)->second == dict.find(word2_copy)->second;
 }

@@ -113,7 +113,13 @@ TEST_CASE("Testing simple backflow", "[valgrind][weight=1]") {
 
   NetworkFlow n(g,"a","d");
 
+  g.print();
+  std::cout << "----------" <<std::endl;
+
   Graph f = n.calculateFlow();
+
+  n.getResidualGraph().print();
+  f.print();
 
   sanityCheckFlowGraph( n.getFlowGraph(), 20 );
   REQUIRE( n.getMaxFlow() == 20 );

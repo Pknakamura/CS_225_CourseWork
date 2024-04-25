@@ -1,0 +1,2 @@
+/usr/bin/ar qc libcs225_graph.a CMakeFiles/cs225_graph.dir/cs225_graph/graph.cpp.o
+/usr/bin/ranlib libcs225_graph.a

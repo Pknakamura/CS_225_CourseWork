@@ -183,8 +183,9 @@ void testManyRemovals()
     tree.insert( 1, "data for 1");
     tree.insert(71, "data for 71");
     tree.insert(82, "data for 82");
+    std::cout << "-------- deletion ----------" << std::endl;
     tree.remove(95);
-    tree.remove(94);;
+    tree.remove(94);
     tree.remove(61);
     tree.remove(76);
     tree.remove(73);
@@ -207,12 +208,12 @@ int main(int argc, char** argv)
     }
 
     // Test AVL Tree
-    testFind();
-    testRotateLeft();
-    testRotateRight();
-    testRotateLeftRight();
-    testRotateRightLeft();
-    testManyInsertions();
+    // testFind();
+    // testRotateLeft();
+    // testRotateRight();
+    // testRotateLeftRight();
+    // testRotateRightLeft();
+    // testManyInsertions();
     testManyRemovals();
     return 0;
 }

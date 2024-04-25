@@ -60,7 +60,7 @@ void exampleFind()
 void exampleRemove()
 {
     BST<int, int> tree;
-    printHeader("Running Find");
+    printHeader("Running Remove 1");
     tree.insert(5, 0);
     tree.insert(4, 0);
     tree.insert(9, 0);
@@ -80,7 +80,7 @@ void exampleRemove()
 void exampleRemove2()
 {
     BST<int, int> tree;
-    printHeader("Running Find");
+    printHeader("Running Remove 2");
     tree.insert(5, 0);
     tree.insert(4, 0);
     tree.insert(9, 0);
@@ -103,11 +103,10 @@ void exampleBuildFromList()
 
     cout << tree.height() << endl;
 
-    /*
+    
     for(unsigned i = 0; i < outList.size(); i++){
         cout << outList[i].first << " " << outList[i].second << endl;
     }
-    */
 }
 
 void exampleAllBuild()
@@ -186,7 +185,7 @@ void exampleManyRemovals()
     tree.insert(71, "data for 71");
     tree.insert(82, "data for 82");
     tree.remove(95);
-    tree.remove(94);;
+    tree.remove(94);
     tree.remove(61);
     tree.remove(76);
     tree.remove(73);
@@ -197,7 +196,22 @@ void exampleManyRemovals()
 
 int main(int argc, char** argv)
 {
-    exampleAllBuild();
+    BST<int, int> tree;
+
+    tree.insert(5, 0);
+    tree.insert(4, 1);
+    tree.insert(9, 2);
+    tree.insert(12, 3);
+    tree.insert(7, 4);
+    tree.insert(8, 5);
+    tree.insert(11, 6);
+    tree.insert(2, 7);
+
+    tree.print();
+    tree.remove(5);
+    tree.print();
+    // tree.remove(8);
+    // tree.print();
 
     return 0;
 }

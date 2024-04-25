@@ -196,9 +196,15 @@ class KDTree
     void printTree(KDTreeNode * subroot, std::vector<std::string>& output,
                    int left, int top, int width, int currd) const;
 
-    /**
-     * @todo Add your helper functions here.
-     */
+    typename KDTree<Dim>::KDTreeNode* addpoint_recursive(typename std::vector<Point<Dim>>::iterator begin,
+                                                         typename std::vector<Point<Dim>>::iterator end,
+                                                         int d);
+
+    typename KDTree<Dim>::KDTreeNode* copy_recursive(KDTreeNode * subhead);
+
+    void deleter(KDTreeNode * subhead);
+
+    Point<Dim> findNearestNeighbor_helper(const Point<Dim>& query, KDTreeNode * subhead, int d) const;
 };
 
 /**

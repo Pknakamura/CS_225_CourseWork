@@ -69,45 +69,45 @@ HuffmanTree::TreeNode* HuffmanTree::copy(const TreeNode* current)
     return node;
 }
 
-HuffmanTree::TreeNode*
-HuffmanTree::removeSmallest(queue<TreeNode*>& singleQueue,
-                            queue<TreeNode*>& mergeQueue)
-{
-
-    /**
-     * @todo Your code here!
-     *
-     * Remove the smallest TreeNode * from the two queues given as
-     * parameters. The entries on the queues are in sorted order, so the
-     * smaller of the two queues heads is the smallest item in either of
-     * the queues. Return this item after removing it from its queue.
-     */
-    return NULL;
+HuffmanTree::TreeNode* HuffmanTree::removeSmallest(queue<TreeNode*>& singleQueue,
+                            queue<TreeNode*>& mergeQueue){   
+    HuffmanTree::TreeNode* to_return;
+    if(singleQueue.empty()){
+        to_return = mergeQueue.front();
+        mergeQueue.pop();
+    } else if (mergeQueue.empty()){
+        to_return = singleQueue.front();
+        singleQueue.pop();
+    } else if(singleQueue.front()->freq.getFrequency() <= mergeQueue.front()->freq.getFrequency()){
+        to_return = singleQueue.front();
+        singleQueue.pop();
+    } else {
+        to_return = mergeQueue.front();
+        mergeQueue.pop();
+    }
+    return to_return;
 }
 
-void HuffmanTree::buildTree(const vector<Frequency>& frequencies)
-{
+void HuffmanTree::buildTree(const vector<Frequency>& frequencies){
     queue<TreeNode*> singleQueue; // Queue containing the leaf nodes
     queue<TreeNode*> mergeQueue;  // Queue containing the inner nodes
 
-    /**
-     * @todo Your code here!
-     *
-     * First, place all of the leaf nodes into the singleQueue in
-     * increasing order of frequency. Note: frequencies is already sorted
-     * for you.
-     *
-     * Next, until there is only one node on the two queues (that is, one
-     * of the queues is empty and one has a single node), remove the two
-     * smallest entries from the two queues. Then, create a new internal
-     * node with these nodes as children, whose frequency is the sum of
-     * these two children's frequencies. Place the new internal node onto
-     * the back of the mergeQueue.
-     *
-     * Finally, when there is a single node left, it is the root. Assign it
-     * to the root and you're done!
-     */
+    for(Frequency f : frequencies){
+        singleQueue.push(new TreeNode(f));
+    }
 
+    while(singleQueue.size() + mergeQueue.size()  > 1){
+        TreeNode* first = removeSmallest(singleQueue, mergeQueue);
+        TreeNode* second = removeSmallest(singleQueue, mergeQueue);
+
+        TreeNode* to_push = new TreeNode(first->freq.getFrequency() + second->freq.getFrequency());
+        to_push->left = first;
+        to_push->right = second;
+
+        mergeQueue.push(to_push);
+    }
+
+    root_ = (singleQueue.size() == 1) ? singleQueue.front() : mergeQueue.front();
 }
 
 string HuffmanTree::decodeFile(BinaryFileReader& bfile)
@@ -117,21 +117,21 @@ string HuffmanTree::decodeFile(BinaryFileReader& bfile)
     return ss.str();
 }
 
-void HuffmanTree::decode(stringstream& ss, BinaryFileReader& bfile)
-{
+void HuffmanTree::decode(stringstream& ss, BinaryFileReader& bfile){
     TreeNode* current = root_;
     while (bfile.hasBits()) {
-        /**
-         * @todo Your code here!
-         *
-         * This code is reading in all of the bits in the binary file
-         * given. After reading a bit, we go left if the bit was a 0 (or
-         * false), and we go right if the bit was a 1 (or true).
-         *
-         * Special case: if we are at a leaf node, we should "print" its
-         * character to the stringstream (with operator<<, just like cout)
-         * and start traversing from the root node again.
-         */
+        bool dir = bfile.getNextBit();
+        
+        if(dir){
+            current = current->right;
+        } else {
+            current = current->left;
+        }
+        
+        if(!current->left){
+            ss << current->freq.getCharacter();
+            current = root_;
+        }
     }
 }
 
@@ -142,42 +142,28 @@ void HuffmanTree::writeTree(BinaryFileWriter& bfile)
 
 void HuffmanTree::writeTree(TreeNode* current, BinaryFileWriter& bfile)
 {
-    /**
-     * @todo Your code here!
-     *
-     * This code is writing the current HuffmanTree in a compressed format
-     * to the given BinaryFileWriter. The strategy for doing so is as
-     * follows:
-     *      1. If we are a leaf node, write the bit "1" followed by the
-     *         byte that is the character of this node.
-     *      2. If we are an internal node, writ the bit "0", and then
-     *         encode the left and right subtree, recursively.
-     *
-     * Note that we don't encode the frequencies in this compressed
-     * version: this is fine, as the structure of the tree still reflects
-     * what the relative frequencies were.
-     */
+    if(!current->left){
+        bfile.writeBit(true);
+        bfile.writeByte(current->freq.getCharacter());
+    }else{
+        bfile.writeBit(false);
+        writeTree(current->left,bfile);
+        writeTree(current->right,bfile);
+    }
 }
 
-HuffmanTree::TreeNode* HuffmanTree::readTree(BinaryFileReader& bfile)
-{
-    /**
-     * @todo Your code here!
-     *
-     * This code is reading a HuffanTree in from a file in the format that
-     * we wrote it above. The strategy, then, is as follows:
-     *      1. If the file has no more bits, we're done.
-     *      2. If we read a 1 bit, we are a leaf node: create a new
-     *         TreeNode with the character that is the next byte in the
-     *         file (its frequency should be 0, since we are ignoring
-     *         frequency data now).
-     *      3. If we read a 0 bit, create a new internal node (with
-     *         frequency 0, since we are ignoring them now, and set its left
-     *         child and right children to be the subtrees built recursively.
-     *      4. Your function should return the TreeNode it creates, or NULL
-     *         if it did not create one.
-     */
-
+HuffmanTree::TreeNode* HuffmanTree::readTree(BinaryFileReader& bfile){
+    if(bfile.hasBits()) {
+        bool cur = bfile.getNextBit();
+        if(cur){
+            return(new TreeNode(Frequency(bfile.getNextByte(), 0)));
+        } else {
+            TreeNode* to_return  = new TreeNode(0);
+            to_return->left = readTree(bfile);
+            to_return->right = readTree(bfile);
+            return(to_return);
+        }
+    }
     return NULL;
 }
 

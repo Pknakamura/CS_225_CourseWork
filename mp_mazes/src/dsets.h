@@ -63,4 +63,8 @@ class DisjointSets
      */
     int size(int elem);
 
+  private:
+    std::vector<int> sets_;
+
+
 };

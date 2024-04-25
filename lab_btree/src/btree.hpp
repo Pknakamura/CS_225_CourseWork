@@ -25,25 +25,16 @@ V BTree<K, V>::find(const K& key) const
 template <class K, class V>
 V BTree<K, V>::find(const BTreeNode* subroot, const K& key) const
 {
-    /* TODO Finish this function */
-
+    if(!subroot){
+        return V();
+    }
+    
     size_t first_larger_idx = insertion_idx(subroot->elements, key);
+    if(first_larger_idx < subroot->elements.size() && (subroot->elements[first_larger_idx] == key)){
+        return subroot->elements[first_larger_idx].value;
+    }
 
-    /* If first_larger_idx is a valid index and the key there is the key we
-     * are looking for, we are done. */
-
-    /* Otherwise, we need to figure out which child to explore. For this we
-     * can actually just use first_larger_idx directly. E.g.
-     * | 1 | 5 | 7 | 8 |
-     * Suppose we are looking for 6. first_larger_idx is 2. This means we want to
-     * explore the child between 5 and 7. The children vector has a pointer for
-     * each of the horizontal bars. The index of the horizontal bar we want is
-     * 2, which is conveniently the same as first_larger_idx. If the subroot is
-     * a leaf and we didn't find the key in it, then we have failed to find it
-     * anywhere in the tree and return the default V.
-     */
-
-    return V();
+    return find(subroot->children[first_larger_idx], key);
 }
 
 /**
@@ -80,67 +71,39 @@ void BTree<K, V>::insert(const K& key, const V& value)
 template <class K, class V>
 void BTree<K, V>::split_child(BTreeNode* parent, size_t child_idx)
 {
-    /* Assume we are splitting the 3 6 8 child.
-     * We want the following to happen.
-     *     | 2 |
-     *    /     \
-     * | 1 |   | 3 | 6 | 8 |
-     *
-     *
-     * Insert a pointer into parent's children which will point to the
-     * new right node. The new right node is empty at this point.
-     *     | 2 |   |
-     *    /     \
-     * | 1 |   | 3 | 6 | 8 |
-     *
-     * Insert the mid element from the child into its new position in the
-     * parent's elements. At this point the median is still in the child.
-     *     | 2 | 6 |
-     *    /     \
-     * | 1 |   | 3 | 6 | 8 |
-     *
-     * Now we want to copy over the elements (and children) to the right
-     * of the child median into the new right node, and make sure the left
-     * node only has the elements (and children) to the left of the child
-     * median.
-     *     | 2 | 6 |
-     *    /   /     \
-     * | 1 | | 3 | | 8 |
-     *
-     */
-
-    /* The child we want to split. */
     BTreeNode* child = parent->children[child_idx];
-    /* The "left" node is the old child, the right child is a new node. */
     BTreeNode* new_left = child;
     BTreeNode* new_right = new BTreeNode(child->is_leaf, order);
 
-    /* E.g.
-     * | 3 | 6 | 8 |
-     * Mid element is at index (3 - 1) / 2 = 1 .
-     * Mid child (bar) is at index 4 / 2 = 2 .
-     * E.g.
-     * | 2 | 4 |
-     * Mid element is at index (2 - 1) / 2 = 0 .
-     * Mid child (bar) is at index 2 / 2 = 1 .
-     * This definition is to make this BTree act like the visualization
-     * at
-     * https://www.cs.usfca.edu/~galles/visualization/BTree.html
-     */
     size_t mid_elem_idx = (child->elements.size() - 1) / 2;
     size_t mid_child_idx = child->children.size() / 2;
 
-    /* Iterator for where we want to insert the new child. */
     auto child_itr = parent->children.begin() + child_idx + 1;
-    /* Iterator for where we want to insert the new element. */
     auto elem_itr = parent->elements.begin() + child_idx;
-    /* Iterator for the middle element. */
     auto mid_elem_itr = child->elements.begin() + mid_elem_idx;
-    /* Iterator for the middle child. */
     auto mid_child_itr = child->children.begin() + mid_child_idx;
 
+    if(!parent->elements.empty()){
+        parent->elements.push_back(*(parent->elements.end() - 1));
+        for(auto i = parent->elements.end() - 2; i > elem_itr; i--){
+            *i = *(i-1);
+        }
+        *elem_itr = *mid_elem_itr;
+    } else {
+        parent->elements.push_back(*mid_elem_itr);
+    }
 
-    /* TODO Your code goes here! */
+    parent->children.push_back(*(parent->children.end() - 1));
+    for(auto i = parent->children.end() - 2; i > child_itr; i--){
+        *i = *(i-1);
+    }
+    *(child_itr) = new_right;
+    
+    new_right->elements.assign(mid_elem_itr + 1, child->elements.end());
+    new_right->children.assign(mid_child_itr, child->children.end());
+    
+    new_left->elements.erase(mid_elem_itr, new_left->elements.end());
+    new_left->children.erase(mid_child_itr, new_left->children.end());
 }
 
 /**
@@ -164,5 +127,24 @@ void BTree<K, V>::insert(BTreeNode* subroot, const DataPair& pair)
 
     size_t first_larger_idx = insertion_idx(subroot->elements, pair);
 
-    /* TODO Your code goes here! */
+    if(first_larger_idx == subroot->elements.size() || !(subroot->elements[first_larger_idx] == pair)){
+        if(subroot->is_leaf){
+            if(!subroot->elements.empty()){
+                subroot->elements.push_back(*(subroot->elements.end() - 1));
+                for(size_t i = subroot->elements.size() - 2; i > first_larger_idx; i--){
+                    subroot->elements[i] = subroot->elements[i-1];
+                }
+                subroot->elements[first_larger_idx] = pair;
+            } else {
+                subroot->elements.push_back(pair);
+                subroot->children.push_back(nullptr);
+            }
+            subroot->children.push_back(nullptr);
+        } else{
+            insert(subroot->children[first_larger_idx], pair);
+            if(subroot->children[first_larger_idx]->elements.size() >= order) {
+                split_child(subroot, first_larger_idx);
+            }
+        }
+    }
 }

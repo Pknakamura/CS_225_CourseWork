@@ -1,0 +1,1 @@
+/usr/bin/clang++  -pedantic -Wall -Werror -Wfatal-errors -Wextra -Wno-unused-parameter -Wno-unused-variable -Wno-unused-function -g -D_GLIBCXX_DEBUG -DCS225_SOLUTION -O0 -gdwarf-4 CMakeFiles/find_common_words.dir/entry/find_common_words.cpp.o -o find_common_words  src/libsrc.a lib/libcs225.a lib/liblodepng.a 

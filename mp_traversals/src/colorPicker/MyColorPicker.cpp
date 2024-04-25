@@ -6,11 +6,13 @@
 
 using namespace cs225;
 
+MyColorPicker::MyColorPicker(const PNG& img, int scale):img_(img),scale_(scale){
+}
 /**
  * Picks the color for pixel (x, y).
  * Using your own algorithm
  */
 HSLAPixel MyColorPicker::getColor(unsigned x, unsigned y) {
-  /* @todo [Part 3] */
-  return HSLAPixel();
+  
+  return img_.getPixel((x * scale_) % img_.width(), (y * scale_) % img_.height());
 }

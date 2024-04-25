@@ -75,9 +75,9 @@ int main(int argc, const char** argv)
     };
 
     testConstructor(create_rng, count);
-    testPush(create_rng, count);
-    testPop(create_rng, count);
-    testUpdateElem(create_rng, count);
+    // testPush(create_rng, count);
+    // testPop(create_rng, count);
+    // testUpdateElem(create_rng, count);
 
     return 0;
 }

@@ -7,6 +7,10 @@
 
 #include "cs225/PNG.h"
 
+#include <cmath>
+#include <iostream>
+
+
 /**
 * A subclass of PNG with more member functions for modifying the image.
 */

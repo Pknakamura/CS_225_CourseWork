@@ -8,6 +8,7 @@
 
 #include <fstream>
 #include <iterator>
+#include <iostream>
 
 #include "cartalk_puzzle.h"
 
@@ -26,6 +27,21 @@ vector<std::tuple<std::string, std::string, std::string>> cartalk_puzzle(Pronoun
 {
     vector<std::tuple<std::string, std::string, std::string>> ret;
 
-    /* Your code goes here! */
+    ifstream wordsFile(word_list_fname);
+    string word;
+    if (wordsFile.is_open()) {
+        while (getline(wordsFile, word)) {
+            if(word.length() < 2){
+                continue;
+            }
+
+            string drop_0 = word.substr(1);
+            string drop_1 = word.substr(0,1) + word.substr(2);
+
+            if(d.homophones(word, drop_0) && d.homophones(word, drop_1)){
+                ret.push_back(std::tuple{word, drop_0, drop_1});
+            }
+        }
+    }
     return ret;
 }
